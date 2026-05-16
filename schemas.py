@@ -14,6 +14,19 @@ class UserCreate(UserBase):
 class UserOut(UserBase):
     id: int
     is_active: bool
+    display_name: Optional[str] = None
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    phone_number: Optional[str] = None
+    country: Optional[str] = None
+    city: Optional[str] = None
+    timezone: Optional[str] = None
+    bio: Optional[str] = None
+    qualification: Optional[str] = None
+    experience_years: Optional[int] = None
+    profile_image_path: Optional[str] = None
+    identity_keywords: Optional[List[str]] = None
+    audience_keywords: Optional[List[str]] = None
     created_at: datetime
     updated_at: Optional[datetime] = None
 
@@ -23,6 +36,18 @@ class UserOut(UserBase):
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
     password: Optional[str] = Field(None, min_length=8)
+    display_name: Optional[str] = Field(None, max_length=120)
+    first_name: Optional[str] = Field(None, max_length=80)
+    last_name: Optional[str] = Field(None, max_length=80)
+    phone_number: Optional[str] = Field(None, max_length=40)
+    country: Optional[str] = Field(None, max_length=100)
+    city: Optional[str] = Field(None, max_length=100)
+    timezone: Optional[str] = Field(None, max_length=80)
+    bio: Optional[str] = Field(None, max_length=300)
+    qualification: Optional[str] = Field(None, max_length=180)
+    experience_years: Optional[int] = Field(None, ge=0, le=80)
+    identity_keywords: Optional[List[str]] = None
+    audience_keywords: Optional[List[str]] = None
 
 class Token(BaseModel):
     access_token: str

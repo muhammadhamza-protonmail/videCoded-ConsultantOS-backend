@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
@@ -10,6 +10,8 @@ from core import security
 from core.config import settings
 from api import dependencies
 from services.email_service import EmailService
+from services.storage_service import StorageService
+from pathlib import Path
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -42,6 +44,34 @@ def update_me(
         current_user.email = update.email
     if update.password:
         current_user.hashed_password = security.get_password_hash(update.password)
+    profile_fields = [
+        "display_name", "first_name", "last_name", "phone_number", "country", "city",
+        "timezone", "bio", "qualification", "experience_years", "identity_keywords",
+        "audience_keywords",
+    ]
+    update_data = update.model_dump(exclude_unset=True)
+    for field in profile_fields:
+        if field in update_data:
+            setattr(current_user, field, update_data[field])
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
+@router.post("/me/avatar", response_model=schemas.UserOut)
+def upload_avatar(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(dependencies.get_current_active_user),
+):
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
+        raise HTTPException(status_code=400, detail="Avatar must be a PNG, JPG, JPEG, or WEBP image")
+    try:
+        file_path = StorageService.save_file(file, f"avatars/{current_user.id}")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    current_user.profile_image_path = file_path
     db.commit()
     db.refresh(current_user)
     return current_user
@@ -68,7 +98,9 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
         username=user.username,
         email=user.email,
         hashed_password=hashed_password,
-        role=user.role
+        role=user.role,
+        display_name=user.username,
+        first_name=user.username,
     )
     db.add(db_user)
     db.commit()
