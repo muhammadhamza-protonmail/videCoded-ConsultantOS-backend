@@ -3,6 +3,12 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 from models import RoleEnum, AssignmentStatus, DocumentStatus, CaseStatus
 
+
+class QualificationItem(BaseModel):
+    degree_type: str = Field(..., max_length=40)
+    title: str = Field(..., max_length=160)
+    institute: str = Field(..., max_length=160)
+
 class UserBase(BaseModel):
     username: str = Field(..., max_length=50)
     email: EmailStr
@@ -23,6 +29,7 @@ class UserOut(UserBase):
     timezone: Optional[str] = None
     bio: Optional[str] = None
     qualification: Optional[str] = None
+    qualifications: Optional[List[QualificationItem]] = None
     experience_years: Optional[int] = None
     profile_image_path: Optional[str] = None
     identity_keywords: Optional[List[str]] = None
@@ -45,6 +52,7 @@ class UserUpdate(BaseModel):
     timezone: Optional[str] = Field(None, max_length=80)
     bio: Optional[str] = Field(None, max_length=300)
     qualification: Optional[str] = Field(None, max_length=180)
+    qualifications: Optional[List[QualificationItem]] = None
     experience_years: Optional[int] = Field(None, ge=0, le=80)
     identity_keywords: Optional[List[str]] = None
     audience_keywords: Optional[List[str]] = None

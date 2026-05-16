@@ -46,7 +46,7 @@ def update_me(
         current_user.hashed_password = security.get_password_hash(update.password)
     profile_fields = [
         "display_name", "first_name", "last_name", "phone_number", "country", "city",
-        "timezone", "bio", "qualification", "experience_years", "identity_keywords",
+        "timezone", "bio", "qualification", "qualifications", "experience_years", "identity_keywords",
         "audience_keywords",
     ]
     update_data = update.model_dump(exclude_unset=True)
@@ -101,6 +101,9 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
         role=user.role,
         display_name=user.username,
         first_name=user.username,
+        country="Pakistan",
+        city="Lahore",
+        timezone="Asia/Karachi",
     )
     db.add(db_user)
     db.commit()

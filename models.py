@@ -38,6 +38,7 @@ class User(Base):
     timezone = Column(String(80), nullable=True)
     bio = Column(String(300), nullable=True)
     qualification = Column(String(180), nullable=True)
+    qualifications = Column(JSON, nullable=True)
     experience_years = Column(Integer, nullable=True)
     profile_image_path = Column(String(500), nullable=True)
     identity_keywords = Column(JSON, nullable=True)
